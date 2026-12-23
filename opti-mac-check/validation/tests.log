@@ -1,49 +1,49 @@
 Building for debugging...
 [0/8] /Users/runner/work/TANONB/TANONB/opti-mac-check/.build/arm64-apple-macosx/debug/OptiCorePackageTests.derived/runner.swift
 [0/8] Write sources
-[3/8] Copying Fixtures
+[4/8] Copying Fixtures
 [5/8] Write swift-version--79AA4F9932D1E87A.txt
-[7/13] Emitting module OptiCore
-[8/13] Compiling OptiCore Models.swift
-[9/13] Compiling OptiCore Parsers.swift
+[7/13] Compiling OptiCore Models.swift
+[8/13] Compiling OptiCore Parsers.swift
+[9/13] Emitting module OptiCore
 [10/13] Compiling OptiCore Catalog.swift
 [11/13] Compiling OptiCore Evaluation.swift
 [12/14] Compiling OptiCore Report.swift
-[13/17] Compiling OptiCoreTests OptiCoreTests.swift
-[14/17] Compiling OptiCoreTests resource_bundle_accessor.swift
-[15/17] Emitting module OptiCoreTests
+[13/17] Compiling OptiCoreTests resource_bundle_accessor.swift
+[14/17] Emitting module OptiCoreTests
+[15/17] Compiling OptiCoreTests OptiCoreTests.swift
 [16/19] Compiling OptiCorePackageTests runner.swift
 [17/19] Emitting module OptiCorePackageTests
 [17/19] Write Objects.LinkFileList
 [18/19] Linking OptiCorePackageTests
-Build complete! (28.27s)
-Test Suite 'All tests' started at 2026-12-23 12:46:39.691.
-Test Suite 'OptiCorePackageTests.xctest' started at 2026-12-23 12:46:39.693.
-Test Suite 'OptiCoreTests' started at 2026-12-23 12:46:39.693.
+Build complete! (19.90s)
+Test Suite 'All tests' started at 2026-12-23 14:00:23.087.
+Test Suite 'OptiCorePackageTests.xctest' started at 2026-12-23 14:00:23.089.
+Test Suite 'OptiCoreTests' started at 2026-12-23 14:00:23.089.
 Test Case '-[OptiCoreTests.OptiCoreTests testAccessDeniedIsNeverGreen]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testAccessDeniedIsNeverGreen]' passed (0.010 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testAccessDeniedIsNeverGreen]' passed (0.007 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testActivationLockAndMDMBlock]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testActivationLockAndMDMBlock]' passed (0.003 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testActivationLockAndMDMBlock]' passed (0.001 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testActivationLockUnavailableNeedsSellerReset]' started.
 Test Case '-[OptiCoreTests.OptiCoreTests testActivationLockUnavailableNeedsSellerReset]' passed (0.001 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testBatteryRules]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testBatteryRules]' passed (0.002 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testBatteryRules]' passed (0.001 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testCatalogUnique]' started.
 Test Case '-[OptiCoreTests.OptiCoreTests testCatalogUnique]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testContradictoryMDMSignals]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testContradictoryMDMSignals]' passed (0.001 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testContradictoryMDMSignals]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testDiagnosticCodes]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testDiagnosticCodes]' passed (0.002 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testDiagnosticCodes]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testEnrollmentFormats]' started.
 Test Case '-[OptiCoreTests.OptiCoreTests testEnrollmentFormats]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testHardwareMismatchIsUnfavorable]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testHardwareMismatchIsUnfavorable]' passed (0.004 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testHardwareMismatchIsUnfavorable]' passed (0.001 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testHardwareParser]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testHardwareParser]' passed (0.001 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testHardwareParser]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testMalformedAndMissingData]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testMalformedAndMissingData]' passed (0.001 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testMalformedAndMissingData]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testMissingExpectationsIsIncomplete]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testMissingExpectationsIsIncomplete]' passed (0.001 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testMissingExpectationsIsIncomplete]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testNominalCapacity]' started.
 Test Case '-[OptiCoreTests.OptiCoreTests testNominalCapacity]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testNominalIsFavorable]' started.
@@ -53,7 +53,9 @@ Test Case '-[OptiCoreTests.OptiCoreTests testPowerAndRegistry]' passed (0.000 se
 Test Case '-[OptiCoreTests.OptiCoreTests testProfilesParser]' started.
 Test Case '-[OptiCoreTests.OptiCoreTests testProfilesParser]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testReportRoundTrip]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testReportRoundTrip]' passed (0.002 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testReportRoundTrip]' passed (0.003 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testResumeAfterReboot]' started.
+Test Case '-[OptiCoreTests.OptiCoreTests testResumeAfterReboot]' passed (0.002 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testSecondaryFailureIsOnlyReserve]' started.
 Test Case '-[OptiCoreTests.OptiCoreTests testSecondaryFailureIsOnlyReserve]' passed (0.001 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testSerialIsMaskedInReport]' started.
@@ -61,15 +63,15 @@ Test Case '-[OptiCoreTests.OptiCoreTests testSerialIsMaskedInReport]' passed (0.
 Test Case '-[OptiCoreTests.OptiCoreTests testSmartFailing]' started.
 Test Case '-[OptiCoreTests.OptiCoreTests testSmartFailing]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testUntestedCriticalIsIncomplete]' started.
-Test Case '-[OptiCoreTests.OptiCoreTests testUntestedCriticalIsIncomplete]' passed (0.001 seconds).
+Test Case '-[OptiCoreTests.OptiCoreTests testUntestedCriticalIsIncomplete]' passed (0.000 seconds).
 Test Case '-[OptiCoreTests.OptiCoreTests testVariableFormats]' started.
 Test Case '-[OptiCoreTests.OptiCoreTests testVariableFormats]' passed (0.000 seconds).
-Test Suite 'OptiCoreTests' passed at 2026-12-23 12:46:39.725.
-	 Executed 22 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
-Test Suite 'OptiCorePackageTests.xctest' passed at 2026-12-23 12:46:39.725.
-	 Executed 22 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
-Test Suite 'All tests' passed at 2026-12-23 12:46:39.725.
-	 Executed 22 tests, with 0 failures (0 unexpected) in 0.031 (0.034) seconds
+Test Suite 'OptiCoreTests' passed at 2026-12-23 14:00:23.112.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.021 (0.022) seconds
+Test Suite 'OptiCorePackageTests.xctest' passed at 2026-12-23 14:00:23.112.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.021 (0.023) seconds
+Test Suite 'All tests' passed at 2026-12-23 14:00:23.112.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.021 (0.025) seconds
 ◇ Test run started.
 ↳ Testing Library Version: 124.4
 ↳ Target Platform: arm64e-apple-macos14.0

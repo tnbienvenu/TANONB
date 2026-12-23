@@ -3,7 +3,7 @@
   "collectionErrors" : [
     "Aucune information de batterie publiée."
   ],
-  "date" : "2026-12-23T12:47:52Z",
+  "date" : "2026-12-23T14:01:20Z",
   "device" : {
     "architecture" : "arm64",
     "chip" : "Apple M1 (Virtual)",
@@ -22,6 +22,12 @@
     "modelIdentifier" : "Mac15,12",
     "ramGB" : 24,
     "ssdGB" : 512
+  },
+  "inputs" : {
+    "diagnosticCodes" : "",
+    "manual" : {
+
+    }
   },
   "mode" : "full",
   "results" : [
@@ -57,7 +63,7 @@
     },
     {
       "critical" : true,
-      "detected" : "capacité non standard nominal (349,0 Go = 325,0 Gio)",
+      "detected" : "Capacité non standard (349,0 Go = 325,0 Gio)",
       "expected" : "512 Go",
       "id" : "ssd",
       "note" : "Divergence avec l'annonce. 1 Go = 10⁹ octets (fabricant) ; 1 Gio = 2³⁰ octets.",

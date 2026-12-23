@@ -12,13 +12,13 @@ OPTI_MAC_CHECK.dmg: OK
 == Intégrité de l'image
 
 == Montage en lecture seule
-expected   CRC32 $B041B43D
+expected   CRC32 $5A503716
 /dev/disk51         	GUID_partition_scheme          	
-/dev/disk51s1       	Apple_HFS                      	/private/tmp/omc-mount.SJ8DmB
-Executable=/private/tmp/omc-mount.SJ8DmB/OPTI MAC CHECK.app/Contents/MacOS/OPTI MAC CHECK
+/dev/disk51s1       	Apple_HFS                      	/private/tmp/omc-mount.LgkL7p
+Executable=/private/tmp/omc-mount.LgkL7p/OPTI MAC CHECK.app/Contents/MacOS/OPTI MAC CHECK
 Identifier=org.optimacheck.app
 Format=app bundle with Mach-O universal (x86_64 arm64)
-CodeDirectory v=20500 size=11252 flags=0x10002(adhoc,runtime) hashes=341+7 location=embedded
+CodeDirectory v=20500 size=11892 flags=0x10002(adhoc,runtime) hashes=361+7 location=embedded
 Signature=adhoc
 Info.plist entries=25
 TeamIdentifier=not set
@@ -27,16 +27,16 @@ Sealed Resources version=2 rules=13 files=0
 Internal requirements count=0 size=12
 x86_64 arm64
 Évaluation Gatekeeper (un refus est attendu sans Developer ID) :
-/tmp/omc-mount.SJ8DmB/OPTI MAC CHECK.app: rejected
+/tmp/omc-mount.LgkL7p/OPTI MAC CHECK.app: rejected
 
 == Auto-test depuis le volume
 OPTI MAC CHECK 1.0.0 — auto-test
 Modèle : VirtualMac2,1 · Apple M1 (Virtual) · macOS 15.8.3
-PDF : 3 page(s), 36931 octets · Verdict : DÉFAVORABLE
+PDF : 3 page(s), 36782 octets · Verdict : DÉFAVORABLE
 model = critical | Modèle non répertorié [VirtualMac2,1]
 chip = critical | Apple M1 (Virtual)
 ram = critical | 7 Go
-ssd = critical | capacité non standard nominal (349,0 Go = 325,0 Gio)
+ssd = critical | Capacité non standard (349,0 Go = 325,0 Gio)
 batteryHealth = unavailable | -
 batteryCycles = unavailable | -
 batteryTemperature = unavailable | -
@@ -47,14 +47,14 @@ fileVault = ok | Désactivé
 sip = warning | Désactivée
 secureBoot = warning | Permissive Security
 Aucune information de batterie publiée.
-Lecture : 130 Mo sans erreur, environ 514 Mo/s (indicatif).
-Fichier de 64 Mo : écriture 2015 Mo/s, lecture 3428 Mo/s. Fichier temporaire supprimé.
+Lecture : 130 Mo sans erreur, environ 663 Mo/s (indicatif).
+Fichier de 64 Mo : écriture 3179 Mo/s, lecture 6644 Mo/s. Fichier temporaire supprimé.
 RÉSULTAT : OK
 
+scripts/verify_dmg.sh: line 42:  4588 Terminated: 15          ( sleep 240; kill "$PID" 2> /dev/null )
 
 == Lancement par LaunchServices
-scripts/verify_dmg.sh: line 10:  3061 Terminated: 15          ( sleep 240; kill "$PID" 2> /dev/null )
-Application active (PID 3699) après 8 s.
+Application active (PID 4831) après 8 s.
 
 == Résultat
 VÉRIFICATION : OK
