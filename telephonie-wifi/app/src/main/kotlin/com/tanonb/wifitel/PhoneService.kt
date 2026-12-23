@@ -2,7 +2,6 @@ package com.tanonb.wifitel
 
 import android.Manifest
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -23,9 +22,13 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import com.tanonb.wifitel.Notifications.Companion.CHANNEL_CALLS
+import com.tanonb.wifitel.Notifications.Companion.CHANNEL_STATUS
 import com.tanonb.wifitel.core.CallState
+import com.tanonb.wifitel.core.LegStatus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /** Garde le téléphone joignable en arrière-plan, et gère sonnerie et notifications. */
@@ -37,10 +40,14 @@ class PhoneService : LifecycleService() {
 
     override fun onCreate() {
         super.onCreate()
-        createChannels()
+        Notifications.createChannels(this)
         goForeground(idleNotification(), microphone = false)
         phone.connect()
         lifecycleScope.launch { phone.calls.state.collectLatest(::render) }
+        lifecycleScope.launch {
+            combine(phone.calls.state, phone.speaker, phone.cameraOn, ::Triple)
+                .collect { (state, speaker, camera) -> applyRoute(state, speaker, camera) }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -70,53 +77,69 @@ class PhoneService : LifecycleService() {
                 endAudioMode()
                 goForeground(idleNotification(), microphone = false)
             }
-            is CallState.Calling -> {
+            is CallState.Incoming -> {
+                goForeground(idleNotification(), microphone = false)
+                notify(INCOMING_ID, incomingNotification(incomingTitle(state)))
+                ring()
+            }
+            is CallState.InCall -> {
                 startAudioMode()
-                goForeground(callNotification("Appel de ${state.peerName}…"), microphone = true)
-                if (state.ringing) {
+                val names = state.participants.joinToString { it.name }
+                val title = if (state.startedAtMs == 0L) "Appel : $names" else "En communication : $names"
+                goForeground(callNotification(title), microphone = true)
+                if (state.startedAtMs == 0L && state.participants.any { it.status == LegStatus.RINGING }) {
                     tone = runCatching { ToneGenerator(AudioManager.STREAM_VOICE_CALL, 60) }.getOrNull()
                     tone?.startTone(ToneGenerator.TONE_SUP_RINGTONE)
                 }
             }
-            is CallState.Incoming -> {
-                goForeground(idleNotification(), microphone = false)
-                notify(INCOMING_ID, incomingNotification(state.peerName))
-                ring()
-            }
-            is CallState.Connecting -> {
-                startAudioMode()
-                goForeground(callNotification("Connexion avec ${state.peerName}…"), microphone = true)
-            }
-            is CallState.Active -> {
-                startAudioMode()
-                goForeground(callNotification("En communication avec ${state.peerName}"), microphone = true)
-            }
             is CallState.Ended -> {
                 endAudioMode()
                 goForeground(idleNotification(), microphone = false)
-                if (state.reason == "Appel manqué") notify(MISSED_ID, missedNotification(state.peerName))
                 delay(4_000)
                 phone.calls.dismiss()
             }
         }
     }
 
-    private fun startAudioMode() {
-        getSystemService(AudioManager::class.java).mode = AudioManager.MODE_IN_COMMUNICATION
-        if (proximity == null) {
+    private fun incomingTitle(state: CallState.Incoming): String {
+        val kind = when {
+            state.conference && state.video -> "Conférence vidéo"
+            state.conference -> "Conférence audio"
+            state.video -> "Appel vidéo"
+            else -> "Appel audio"
+        }
+        return "$kind : ${state.peerName}"
+    }
+
+    /** Haut-parleur, et extinction de l'écran contre l'oreille pendant un appel audio. */
+    private fun applyRoute(state: CallState, speaker: Boolean, camera: Boolean) {
+        if (state !is CallState.InCall) return
+        phone.setSpeaker(speaker)
+        val useProximity = !speaker && !camera && !state.video && state.participants.size == 1
+        if (useProximity && proximity == null) {
             val power = getSystemService(PowerManager::class.java)
             if (power.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) {
                 proximity = power.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "wifitel:call")
                     .apply { acquire(MAX_CALL_MS) }
             }
+        } else if (!useProximity) {
+            releaseProximity()
         }
+    }
+
+    private fun releaseProximity() {
+        proximity?.takeIf { it.isHeld }?.release()
+        proximity = null
+    }
+
+    private fun startAudioMode() {
+        getSystemService(AudioManager::class.java).mode = AudioManager.MODE_IN_COMMUNICATION
     }
 
     private fun endAudioMode() {
         phone.setSpeaker(false)
         getSystemService(AudioManager::class.java).mode = AudioManager.MODE_NORMAL
-        proximity?.takeIf { it.isHeld }?.release()
-        proximity = null
+        releaseProximity()
     }
 
     private fun ring() {
@@ -159,17 +182,6 @@ class PhoneService : LifecycleService() {
         ServiceCompat.startForeground(this, SERVICE_ID, notification, type)
     }
 
-    private fun createChannels() {
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_STATUS, "Disponibilité", NotificationManager.IMPORTANCE_LOW),
-        )
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_CALLS, "Appels entrants", NotificationManager.IMPORTANCE_HIGH)
-                .apply { setSound(null, null) },
-        )
-    }
-
     private fun builder(channel: String, title: String) = NotificationCompat.Builder(this, channel)
         .setSmallIcon(R.drawable.ic_phone)
         .setContentTitle(title)
@@ -185,7 +197,7 @@ class PhoneService : LifecycleService() {
         .addAction(0, "Raccrocher", service(2, ACTION_HANG_UP))
         .build()
 
-    private fun incomingNotification(caller: String) = builder(CHANNEL_CALLS, "Appel entrant : $caller")
+    private fun incomingNotification(title: String) = builder(CHANNEL_CALLS, title)
         .setOngoing(true)
         .setCategory(NotificationCompat.CATEGORY_CALL)
         .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -193,10 +205,6 @@ class PhoneService : LifecycleService() {
         .addAction(0, "Refuser", service(4, ACTION_HANG_UP))
         // Décrocher passe par l'écran : Android n'autorise le micro qu'à une application visible.
         .addAction(0, "Décrocher", openApp(5, ACTION_ANSWER))
-        .build()
-
-    private fun missedNotification(caller: String) = builder(CHANNEL_CALLS, "Appel manqué : $caller")
-        .setAutoCancel(true)
         .build()
 
     private fun notify(id: Int, notification: Notification) =
@@ -218,11 +226,8 @@ class PhoneService : LifecycleService() {
         const val ACTION_ANSWER = "com.tanonb.wifitel.ANSWER"
         private const val ACTION_HANG_UP = "com.tanonb.wifitel.HANG_UP"
         private const val ACTION_DISCONNECT = "com.tanonb.wifitel.DISCONNECT"
-        private const val CHANNEL_STATUS = "status"
-        private const val CHANNEL_CALLS = "calls"
         private const val SERVICE_ID = 1
         private const val INCOMING_ID = 2
-        private const val MISSED_ID = 3
         private const val MAX_CALL_MS = 4 * 60 * 60 * 1000L
 
         fun start(context: Context) =

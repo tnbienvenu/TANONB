@@ -6,7 +6,10 @@ import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
 import android.os.Build
+import com.tanonb.wifitel.core.CALL_PORT
 import com.tanonb.wifitel.core.CallManager
+import com.tanonb.wifitel.core.CallState
+import com.tanonb.wifitel.core.Target
 import com.tanonb.wifitel.core.Discovery
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.net.Inet4Address
@@ -20,18 +23,67 @@ class Phone private constructor(private val context: Context) {
 
     val name = MutableStateFlow(prefs.getString("name", "").orEmpty())
     val code = MutableStateFlow(prefs.getString("code", "").orEmpty())
+    val service = MutableStateFlow(prefs.getString("service", "").orEmpty())
     val online = MutableStateFlow(false)
+    val cameraOn = MutableStateFlow(false)
+    val frontCamera = MutableStateFlow(true)
+    val speaker = MutableStateFlow(false)
 
-    val calls = CallManager({ name.value }, { code.value }, { AndroidAudio() })
-    val discovery = Discovery(id, { name.value })
+    val journal = Journal(java.io.File(context.filesDir, "journal.json"))
+    private val notifications = Notifications(context)
+
+    /** Conversation affichée à l'écran : ses messages sont lus d'office. */
+    @Volatile var openConversation: String? = null
+
+    val calls = CallManager(
+        { name.value }, { code.value }, { AndroidAudio() }, selfId = id,
+        onCallFinished = { record ->
+            journal.addCall(record)
+            if (record.reason == "Appel manqué") notifications.missedCall(record.peerName)
+        },
+        onMessage = { message ->
+            val read = openConversation == message.peerId
+            journal.addReceived(message, read)
+            if (!read) notifications.message(message)
+        },
+    )
+    val discovery = Discovery(id, { name.value }, selfService = { service.value })
 
     private var multicastLock: WifiManager.MulticastLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
-    fun saveSettings(newName: String, newCode: String) {
+    fun saveSettings(newName: String, newService: String, newCode: String) {
         name.value = newName.trim()
+        service.value = newService.trim()
         code.value = newCode.trim()
-        prefs.edit().putString("name", name.value).putString("code", code.value).apply()
+        prefs.edit().putString("name", name.value).putString("service", service.value)
+            .putString("code", code.value).apply()
+    }
+
+    /** Adresse actuelle d'un collègue connecté, sinon la dernière connue. */
+    fun target(peerId: String, peerName: String, host: String, port: Int = CALL_PORT): Target {
+        val peer = discovery.peers.value.firstOrNull { it.id == peerId }
+        return if (peer != null) Target(peer.name, peer.host, peer.port, peer.id)
+        else Target(peerName, host, port, peerId)
+    }
+
+    fun startCall(targets: List<Target>, video: Boolean) {
+        if (calls.state.value !is CallState.InCall) {
+            cameraOn.value = video
+            speaker.value = video
+        }
+        calls.call(targets, video)
+    }
+
+    fun answer(video: Boolean) {
+        cameraOn.value = video
+        speaker.value = video
+        calls.accept()
+    }
+
+    fun sendMessage(to: Target, text: String) {
+        val id = journal.addSending(to, text)
+        calls.sendMessage(to.host, text, to.port) { error -> journal.setResult(id, error) }
     }
 
     /** Renvoie un message d'erreur, ou null si le téléphone est joignable. */

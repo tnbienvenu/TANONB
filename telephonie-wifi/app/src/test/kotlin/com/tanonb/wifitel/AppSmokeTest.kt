@@ -33,6 +33,7 @@ class AppSmokeTest {
         rule.onNodeWithText("Votre nom").performTextInput("Bob")
         rule.onNodeWithText("Enregistrer").performClick()
         rule.onNodeWithText("Collègues").assertExists()
+        rule.onNodeWithText("Appel en conférence").assertExists()
 
         val phone = Phone.get(app)
         val service = Robolectric.buildService(PhoneService::class.java).create().startCommand(0, 1)
@@ -42,11 +43,28 @@ class AppSmokeTest {
 
         rule.onNodeWithText("Décrocher").assertExists()
         val notifications = shadowOf(app.getSystemService(NotificationManager::class.java))
-        await { notifications.allNotifications.any { it.extras.getString("android.title") == "Appel entrant : Alice" } }
+        await { notifications.allNotifications.any { it.extras.getString("android.title") == "Appel audio : Alice" } }
 
         rule.onNodeWithText("Refuser").performClick()
         await { alice.state.value == CallState.Ended("Bob", "Appel refusé") }
         assertEquals("Bob", phone.name.value)
+        await { phone.journal.calls.value.isNotEmpty() }
+        rule.onNodeWithText("Fermer").performClick()
+        rule.onNodeWithText("Appels").performClick()
+        rule.onNodeWithText("Alice").assertExists()
+
+        var result: String? = "en attente"
+        alice.sendMessage("127.0.0.1", "Bonjour Bob") { result = it }
+        await { result == null }
+        rule.onNodeWithText("Messages (1)").performClick()
+        rule.onNodeWithText("Bonjour Bob").performClick()
+        rule.onNodeWithText("Envoyer").assertExists()
+        await { phone.journal.messages.value.single().read }
+
+        // Le journal survit au redémarrage.
+        val reloaded = Journal(java.io.File(app.filesDir, "journal.json"))
+        assertEquals("Bonjour Bob", reloaded.messages.value.single().text)
+        assertEquals("Appel refusé", reloaded.calls.value.single().reason)
         service.destroy()
         alice.stop()
     }

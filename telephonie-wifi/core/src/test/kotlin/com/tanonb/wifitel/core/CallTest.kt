@@ -56,6 +56,11 @@ class CallTest {
         }
     }
 
+    private fun incomingFrom(manager: CallManager) = (manager.state.value as? CallState.Incoming)?.peerName
+    private fun inCall(manager: CallManager) = manager.state.value as? CallState.InCall
+    private fun activeNames(manager: CallManager) =
+        inCall(manager)?.participants?.filter { it.status == LegStatus.ACTIVE }?.map { it.name }?.sorted().orEmpty()
+
     private fun ended(manager: CallManager) = (manager.state.value as? CallState.Ended)?.reason
 
     @Test fun `appel complet avec voix dans les deux sens puis raccrochage`() {
@@ -66,7 +71,7 @@ class CallTest {
 
         alice.call("Bob", "127.0.0.1", bobPort)
         await("sonnerie") {
-            bob.state.value == CallState.Incoming("Alice") && alice.state.value == CallState.Calling("Bob", true)
+            incomingFrom(bob) == "Alice" && inCall(alice)?.participants?.single()?.status == LegStatus.RINGING
         }
         bob.accept()
         await("voix") { aliceAudio.heard != 0 && bobAudio.heard != 0 }
@@ -104,7 +109,7 @@ class CallTest {
         await("sonnerie") { bob.state.value is CallState.Incoming }
         carol.call("Bob", "127.0.0.1", bobPort)
         await("occupé") { ended(carol) == "Correspondant occupé" }
-        assertEquals(CallState.Incoming("Alice"), bob.state.value)
+        assertEquals("Alice", incomingFrom(bob))
     }
 
     @Test fun `sans reponse l'appel expire`() {
@@ -118,6 +123,74 @@ class CallTest {
         val (alice, _) = phone("Alice", FakeAudio(1))
         alice.call("Bob", "127.0.0.1", freePort())
         await("échec") { ended(alice) == "Correspondant injoignable" }
+    }
+
+    @Test fun `message remis meme pendant une communication`() {
+        val received = java.util.concurrent.CopyOnWriteArrayList<IncomingMessage>()
+        val bobPort = freePort()
+        val bob = CallManager({ "Bob" }, { "secret" }, { FakeAudio(1) }, bobPort, onMessage = { received += it })
+        bob.start()
+        managers += bob
+        val (carol, _) = phone("Carol", FakeAudio(1))
+        carol.call("Bob", "127.0.0.1", bobPort)
+        await("sonnerie") { bob.state.value is CallState.Incoming }
+
+        val alice = CallManager({ "Alice" }, { "secret" }, { FakeAudio(1) }, freePort(), selfId = "id-alice")
+        var result: String? = "en attente"
+        alice.sendMessage("127.0.0.1", "Réunion à 10 h\nSalle B", bobPort) { result = it }
+        await("remise") { result == null }
+        assertEquals(IncomingMessage("id-alice", "Alice", "127.0.0.1", "Réunion à 10 h\nSalle B"), received.single())
+        assertEquals("Carol", incomingFrom(bob))
+    }
+
+    @Test fun `message refuse sans le bon code`() {
+        val received = java.util.concurrent.CopyOnWriteArrayList<IncomingMessage>()
+        val bobPort = freePort()
+        val bob = CallManager({ "Bob" }, { "secret" }, { FakeAudio(1) }, bobPort, onMessage = { received += it })
+        bob.start()
+        managers += bob
+        val (intrus, _) = phone("Intrus", FakeAudio(1), code = "autre")
+        var result: String? = null
+        intrus.sendMessage("127.0.0.1", "bonjour", bobPort) { result = it }
+        await("rejet") { result == "Code entreprise différent" }
+        assertTrue(received.isEmpty())
+    }
+
+    @Test fun `journal des deux cotes`() {
+        val records = java.util.concurrent.ConcurrentHashMap<String, CallRecord>()
+        fun tracked(who: String, port: Int) = CallManager(
+            { who }, { "" }, { FakeAudio(1) }, port, selfId = "id-$who",
+            onCallFinished = { records[who] = it },
+        ).also { it.start(); managers += it }
+        val bobPort = freePort()
+        val alice = tracked("Alice", freePort())
+        val bob = tracked("Bob", bobPort)
+        alice.call("Bob", "127.0.0.1", bobPort, peerId = "id-Bob")
+        await("sonnerie") { bob.state.value is CallState.Incoming }
+        alice.hangUp()
+        await("journal") { records.size == 2 }
+        assertEquals("Appel manqué", records["Bob"]!!.reason)
+        assertEquals("id-Alice", records["Bob"]!!.peerId)
+        assertEquals("id-Bob", records["Alice"]!!.peerId)
+        assertTrue(records["Alice"]!!.outgoing)
+        assertEquals(0, records["Alice"]!!.durationMs)
+    }
+
+    @Test fun `le service est annonce`() {
+        val a = Discovery("a", { "A" }, port = 46_003, periodMs = 50, targets = { emptyList() })
+        val b = Discovery(
+            "b", { "B" }, port = 46_004, periodMs = 50, selfService = { "Comptabilité" },
+            targets = { listOf(InetSocketAddress("127.0.0.1", 46_003)) },
+        )
+        try {
+            a.start()
+            b.start()
+            await("découverte") { a.peers.value.isNotEmpty() }
+            assertEquals("Comptabilité", a.peers.value.single().service)
+        } finally {
+            a.stop()
+            b.stop()
+        }
     }
 
     @Test fun `deux telephones se decouvrent`() {
@@ -151,6 +224,95 @@ class CallTest {
         assertNotNull(kb.open(packet))
         packet[packet.size - 1] = (packet.last() + 1).toByte()
         assertNull(kb.open(packet))
+    }
+
+    @Test fun `conference a trois avec voix melangees, puis un participant part`() {
+        val audios = listOf(FakeAudio(8_000), FakeAudio(4_000), FakeAudio(2_000))
+        val (alice, _) = phone("Alice", audios[0])
+        val (bob, bobPort) = phone("Bob", audios[1])
+        val (carol, carolPort) = phone("Carol", audios[2])
+
+        alice.call(listOf(Target("Bob", "127.0.0.1", bobPort), Target("Carol", "127.0.0.1", carolPort)))
+        await("deux sonneries") { incomingFrom(bob) == "Alice" && incomingFrom(carol) == "Alice" }
+        assertTrue((bob.state.value as CallState.Incoming).conference)
+        bob.accept()
+        await("Bob décroche") { activeNames(alice) == listOf("Bob") }
+        carol.accept()
+        await("tous reliés") {
+            activeNames(alice) == listOf("Bob", "Carol") &&
+                activeNames(bob) == listOf("Alice", "Carol") &&
+                activeNames(carol) == listOf("Alice", "Bob")
+        }
+        // Chacun entend la somme des deux autres.
+        await("mélange") {
+            abs(audios[0].heard - 6_000) < 400 && abs(audios[1].heard - 10_000) < 600 &&
+                abs(audios[2].heard - 12_000) < 700
+        }
+
+        bob.hangUp()
+        await("Bob parti") { activeNames(alice) == listOf("Carol") && activeNames(carol) == listOf("Alice") }
+        assertEquals("Appel terminé", ended(bob))
+        alice.hangUp()
+        await("fin") { ended(carol) != null }
+        await("micros coupés") { audios.none { it.running } }
+    }
+
+    @Test fun `decrochages simultanes sans liaison en double`() {
+        repeat(5) {
+            val (alice, _) = phone("Alice", FakeAudio(1))
+            val guests = listOf("Bob", "Carol", "David").map { it to phone(it, FakeAudio(1)) }
+            alice.call(guests.map { (name, p) -> Target(name, "127.0.0.1", p.second) })
+            await("sonneries") { guests.all { (_, p) -> incomingFrom(p.first) == "Alice" } }
+            guests.map { (_, p) -> thread { p.first.accept() } }.forEach { it.join() }
+            val everyone = guests.map { it.second.first } + alice
+            await("tous reliés") { everyone.all { activeNames(it).size == 3 } }
+            Thread.sleep(200)
+            everyone.forEach { assertEquals(3, inCall(it)!!.participants.size) }
+            managers.forEach { it.stop() }
+            managers.clear()
+        }
+    }
+
+    @Test fun `ajout d'une personne pendant un appel`() {
+        val (alice, _) = phone("Alice", FakeAudio(1))
+        val (bob, bobPort) = phone("Bob", FakeAudio(1))
+        val (carol, carolPort) = phone("Carol", FakeAudio(1))
+        alice.call("Bob", "127.0.0.1", bobPort)
+        await("sonnerie") { incomingFrom(bob) != null }
+        bob.accept()
+        await("à deux") { activeNames(alice) == listOf("Bob") && activeNames(bob) == listOf("Alice") }
+        // C'est l'appelé qui invite.
+        bob.call("Carol", "127.0.0.1", carolPort)
+        await("sonnerie") { incomingFrom(carol) == "Bob" }
+        carol.accept()
+        await("à trois") { activeNames(alice).size == 2 && activeNames(carol).size == 2 }
+    }
+
+    @Test fun `video transmise puis coupee`() {
+        val (alice, _) = phone("Alice", FakeAudio(1))
+        val (bob, bobPort) = phone("Bob", FakeAudio(1))
+        alice.call("Bob", "127.0.0.1", bobPort, video = true)
+        await("sonnerie") { (bob.state.value as? CallState.Incoming)?.video == true }
+        bob.accept()
+        await("communication") { activeNames(alice).isNotEmpty() && activeNames(bob).isNotEmpty() }
+        val image = ByteArray(20_000) { (it % 251).toByte() }
+        await("image") {
+            alice.sendVideo(image)
+            Thread.sleep(30)
+            bob.videoFrames.value.values.singleOrNull()?.contentEquals(image) == true
+        }
+        alice.videoStopped()
+        await("image retirée") { bob.videoFrames.value.isEmpty() }
+    }
+
+    @Test fun `fragments video - image incomplete abandonnee`() {
+        val assembler = VideoFragments.Assembler()
+        val image = ByteArray(3_000) { it.toByte() }
+        assertNull(assembler.add(VideoFragments.split(1, image)[0]))
+        val parts = VideoFragments.split(2, image)
+        assertNull(assembler.add(parts[2]))
+        assertNull(assembler.add(parts[0]))
+        assertTrue(assembler.add(parts[1])!!.contentEquals(image))
     }
 
     @Test fun `mu-law conserve le signal`() {

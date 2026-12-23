@@ -14,7 +14,7 @@ import kotlin.concurrent.thread
 const val DISCOVERY_PORT = 45_455
 const val CALL_PORT = 45_456
 
-data class Peer(val id: String, val name: String, val host: String, val port: Int)
+data class Peer(val id: String, val name: String, val host: String, val port: Int, val service: String = "")
 
 /** Annonce ce téléphone en diffusion (broadcast) et liste les collègues entendus. */
 class Discovery(
@@ -25,6 +25,7 @@ class Discovery(
     private val targets: () -> List<InetSocketAddress> = { broadcastAddresses(port) },
     private val periodMs: Long = 2_000,
     private val expiryMs: Long = 7_000,
+    private val selfService: () -> String = { "" },
 ) {
     private val seen = ConcurrentHashMap<String, Pair<Peer, Long>>()
     private val _peers = MutableStateFlow<List<Peer>>(emptyList())
@@ -53,8 +54,9 @@ class Discovery(
 
     private fun announceLoop(s: DatagramSocket) {
         while (!s.isClosed) {
-            val name = Base64.getEncoder().encodeToString(selfName().take(MAX_NAME).toByteArray())
-            val data = "$MAGIC|$selfId|$callPort|$name".toByteArray()
+            val service = selfService().take(MAX_NAME)
+            val base = "$MAGIC|$selfId|$callPort|${encode(selfName().take(MAX_NAME))}"
+            val data = (if (service.isEmpty()) base else "$base|${encode(service)}").toByteArray()
             for (target in runCatching(targets).getOrDefault(emptyList())) {
                 runCatching { s.send(DatagramPacket(data, data.size, target)) }
             }
@@ -82,11 +84,17 @@ class Discovery(
 
     private fun parse(text: String, from: InetAddress): Peer? {
         val parts = text.split('|')
-        if (parts.size != 4 || parts[0] != MAGIC) return null
+        if (parts.size !in 4..5 || parts[0] != MAGIC) return null
         val port = parts[2].toIntOrNull()?.takeIf { it in 1..65_535 } ?: return null
-        val name = runCatching { String(Base64.getDecoder().decode(parts[3])) }.getOrNull() ?: return null
-        return Peer(parts[1], name.take(MAX_NAME), from.hostAddress ?: return null, port)
+        val name = decode(parts[3]) ?: return null
+        val service = parts.getOrNull(4)?.let(::decode).orEmpty()
+        return Peer(parts[1], name, from.hostAddress ?: return null, port, service)
     }
+
+    private fun encode(text: String) = Base64.getEncoder().encodeToString(text.toByteArray())
+
+    private fun decode(text: String) =
+        runCatching { String(Base64.getDecoder().decode(text)).take(MAX_NAME) }.getOrNull()
 
     @Synchronized
     private fun publish() {
