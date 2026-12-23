@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -58,7 +59,7 @@ class AppSmokeTest {
         await { result == null }
         rule.onNodeWithText("Messages (1)").performClick()
         rule.onNodeWithText("Bonjour Bob").performClick()
-        rule.onNodeWithText("Envoyer").assertExists()
+        rule.onNodeWithContentDescription("Envoyer").assertExists()
         await { phone.journal.messages.value.single().read }
 
         // Le journal survit au redémarrage.

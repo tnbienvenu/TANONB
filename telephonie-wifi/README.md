@@ -5,12 +5,12 @@ du personnel connectés au même Wi-Fi. Aucun serveur, aucun forfait, aucun acc�
 
 ## Installation
 
-1. Copier `dist/wifi-telephone-1.1.0.apk` sur chaque téléphone (Android 8 ou plus récent).
+1. Copier `dist/wifi-telephone-1.2.0.apk` sur chaque téléphone (Android 8 ou plus récent).
 2. L'ouvrir et autoriser l'installation depuis cette source.
 3. Au premier lancement : autoriser le micro et les notifications, saisir son nom, son service
    et le **code entreprise** (le même sur tous les téléphones).
 
-**Tous les téléphones doivent être en version 1.1.0** : elle ne communique pas avec la 1.0.0.
+La 1.2.0 s’installe par-dessus la précédente. Elle communique avec la 1.1.0, mais pas avec la 1.0.0.
 
 ## Utilisation
 

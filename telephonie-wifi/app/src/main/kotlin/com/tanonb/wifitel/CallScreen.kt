@@ -18,14 +18,37 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CallEnd
+import androidx.compose.material.icons.rounded.Cameraswitch
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.VideocamOff
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,52 +79,74 @@ fun CallScreen(
     onCamera: () -> Unit,
     onCall: OnCall,
 ) {
-    when (call) {
-        is CallState.Incoming -> Incoming(phone, call, onAnswer)
-        is CallState.InCall -> Talking(phone, call, onCamera, onCall)
-        is CallState.Ended -> Centered {
-            Text(call.peerName, style = MaterialTheme.typography.headlineLarge)
-            Text(call.reason, style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = phone.calls::dismiss) { Text("Fermer") }
+    // Fond sombre pendant les appels, quel que soit le thème du téléphone.
+    Box(Modifier.fillMaxSize().background(CallBrush)) {
+        when (call) {
+            is CallState.Incoming -> Incoming(phone, call, onAnswer)
+            is CallState.InCall -> Talking(phone, call, onCamera, onCall)
+            is CallState.Ended -> Centered {
+                Person(call.peerName, call.reason)
+                RoundAction(Icons.Rounded.Close, "Fermer", phone.calls::dismiss)
+            }
+            CallState.Idle -> Unit
         }
-        CallState.Idle -> Unit
     }
 }
 
 @Composable
 private fun Centered(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(32.dp),
+        Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
         verticalArrangement = Arrangement.SpaceEvenly,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) { content() }
 }
 
+/** Grand avatar entouré de halos, nom et état. */
 @Composable
-private fun redButton() = ButtonDefaults.buttonColors(
-    containerColor = MaterialTheme.colorScheme.error,
-    contentColor = MaterialTheme.colorScheme.onError,
-)
+private fun Person(name: String, status: String, pulsing: Boolean = false) {
+    val scale = if (pulsing) {
+        rememberInfiniteTransition(label = "sonnerie").animateFloat(
+            initialValue = 0.9f,
+            targetValue = 1.12f,
+            animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
+            label = "halo",
+        ).value
+    } else {
+        1f
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+            listOf(210.dp to 0.07f, 172.dp to 0.12f).forEach { (size, alpha) ->
+                Box(
+                    Modifier.size(size).graphicsLayer { scaleX = scale; scaleY = scale }
+                        .clip(CircleShape).background(Color.White.copy(alpha = alpha)),
+                )
+            }
+            Avatar(name, 132.dp)
+        }
+        Spacer(Modifier.height(20.dp))
+        Text(
+            name, color = Color.White, style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+        )
+        Text(status, color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.titleMedium)
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Incoming(phone: Phone, call: CallState.Incoming, onAnswer: (Boolean) -> Unit) {
     val kind = if (call.video) "vidéo" else "audio"
     Centered {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(call.peerName, style = MaterialTheme.typography.headlineLarge)
-            Text(
-                if (call.conference) "Conférence $kind" else "Appel $kind entrant",
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+        Person(call.peerName, if (call.conference) "Conférence $kind" else "Appel $kind entrant", pulsing = true)
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Button(onClick = phone.calls::hangUp, colors = redButton()) { Text("Refuser") }
+            RoundAction(Icons.Rounded.CallEnd, "Refuser", phone.calls::hangUp, color = Red, size = 72.dp)
             if (call.video) {
-                FilledTonalButton(onClick = { onAnswer(false) }) { Text("Audio seul") }
-                Button(onClick = { onAnswer(true) }) { Text("Décrocher") }
+                RoundAction(Icons.Rounded.Call, "Audio seul", { onAnswer(false) }, size = 72.dp)
+                RoundAction(Icons.Rounded.Videocam, "Décrocher", { onAnswer(true) }, color = Green, size = 72.dp)
             } else {
-                Button(onClick = { onAnswer(false) }) { Text("Décrocher") }
+                RoundAction(Icons.Rounded.Call, "Décrocher", { onAnswer(false) }, color = Green, size = 72.dp)
             }
         }
     }
@@ -136,68 +181,103 @@ private fun Talking(phone: Phone, call: CallState.InCall, onCamera: () -> Unit, 
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
         val elapsed = ((now - call.startedAtMs) / 1000).coerceAtLeast(0)
-        Text(
-            if (call.startedAtMs == 0L) "Appel…" else "%02d:%02d".format(elapsed / 60, elapsed % 60),
+        Surface(
             Modifier.align(Alignment.CenterHorizontally),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        // Une case par participant : son image, ou son nom s'il est en audio.
+            color = Color.White.copy(alpha = 0.14f),
+            contentColor = Color.White,
+            shape = CircleShape,
+        ) {
+            Text(
+                if (call.startedAtMs == 0L) "Appel…" else "%02d:%02d".format(elapsed / 60, elapsed % 60),
+                Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        // Une case par participant : son image, ou son avatar s'il est en audio.
         val columns = if (call.participants.size > 2) 2 else 1
-        Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-            call.participants.chunked(columns).forEach { row ->
-                Row(Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-                    row.forEach { participant ->
-                        Tile(participant, frames[participant.key], Modifier.weight(1f).fillMaxSize())
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
+                call.participants.chunked(columns).forEach { row ->
+                    Row(Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                        row.forEach { participant ->
+                            Tile(participant, frames[participant.key], Modifier.weight(1f).fillMaxSize())
+                        }
                     }
                 }
             }
-        }
-        preview?.takeIf { camera }?.let {
-            Image(
-                it.asImageBitmap(), "Votre image",
-                Modifier.size(96.dp, 128.dp).align(Alignment.End).padding(top = 8.dp)
-                    // La caméra frontale s'affiche en miroir.
-                    .graphicsLayer { scaleX = if (front) -1f else 1f },
-                contentScale = ContentScale.Fit,
-            )
+            preview?.takeIf { camera }?.let {
+                Image(
+                    it.asImageBitmap(), "Votre image",
+                    Modifier.align(Alignment.BottomEnd).padding(10.dp).size(96.dp, 128.dp)
+                        // La caméra frontale s'affiche en miroir.
+                        .graphicsLayer { scaleX = if (front) -1f else 1f }
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+            }
         }
         FlowRow(
-            Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            Modifier.fillMaxWidth().padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            FilledTonalButton(onClick = {
+            Toggle(if (muted) Icons.Rounded.MicOff else Icons.Rounded.Mic, if (muted) "Micro coupé" else "Micro", muted) {
                 muted = !muted
                 phone.calls.muted = muted
-            }) { Text(if (muted) "Réactiver le micro" else "Couper le micro") }
-            FilledTonalButton(onClick = { phone.speaker.value = !speaker }) {
-                Text(if (speaker) "Écouteur" else "Haut-parleur")
             }
-            FilledTonalButton(onClick = onCamera) { Text(if (camera) "Couper la caméra" else "Activer la caméra") }
+            Toggle(Icons.AutoMirrored.Rounded.VolumeUp, "Haut-parleur", speaker) { phone.speaker.value = !speaker }
+            Toggle(if (camera) Icons.Rounded.Videocam else Icons.Rounded.VideocamOff, "Caméra", camera, onCamera)
             if (camera) {
-                FilledTonalButton(onClick = { phone.frontCamera.value = !front }) { Text("Changer de caméra") }
+                Toggle(Icons.Rounded.Cameraswitch, "Retourner", false) { phone.frontCamera.value = !front }
             }
             if (call.participants.size < MAX_PARTICIPANTS) {
-                FilledTonalButton(onClick = { adding = true }) { Text("Ajouter") }
+                Toggle(Icons.Rounded.PersonAdd, "Ajouter", false) { adding = true }
             }
-            Button(onClick = phone.calls::hangUp, colors = redButton()) { Text("Raccrocher") }
+            RoundAction(Icons.Rounded.CallEnd, "Raccrocher", phone.calls::hangUp, color = Red)
         }
     }
 
     if (adding) AddDialog(phone, call, onCall) { adding = false }
 }
 
+/** Bouton d'appel : blanc quand la fonction est activée. */
+@Composable
+private fun Toggle(icon: ImageVector, label: String, on: Boolean, onClick: () -> Unit) {
+    RoundAction(
+        icon, label, onClick,
+        color = if (on) Color.White else Color.White.copy(alpha = 0.16f),
+        iconColor = if (on) Night else Color.White,
+    )
+}
+
 @Composable
 private fun Tile(participant: Participant, frame: ByteArray?, modifier: Modifier) {
     val image = remember(frame) { frame?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
-    Surface(modifier, color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium) {
+    Surface(
+        modifier,
+        color = Color.White.copy(alpha = 0.08f),
+        contentColor = Color.White,
+        shape = RoundedCornerShape(24.dp),
+    ) {
         Box(contentAlignment = Alignment.Center) {
             if (image != null) {
-                Image(image, participant.name, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                Text(participant.name, Modifier.align(Alignment.BottomStart).padding(8.dp))
+                Image(image, participant.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                Surface(
+                    Modifier.align(Alignment.BottomStart).padding(10.dp),
+                    color = Color.Black.copy(alpha = 0.55f),
+                    contentColor = Color.White,
+                    shape = CircleShape,
+                ) { Text(participant.name, Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
             } else {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(participant.name, style = MaterialTheme.typography.headlineSmall)
-                    Text(status(participant))
+                Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Avatar(participant.name, 88.dp)
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        participant.name, style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    )
+                    Text(status(participant), color = Color.White.copy(alpha = 0.7f))
                 }
             }
         }
@@ -218,6 +298,7 @@ private fun AddDialog(phone: Phone, call: CallState.InCall, onCall: OnCall, onCl
                     val name = peer.name.ifBlank { "Sans nom" }
                     ListItem(
                         headlineContent = { Text(name) },
+                        leadingContent = { Avatar(name, 40.dp, online = true) },
                         modifier = Modifier.clickable {
                             onCall(listOf(Target(name, peer.host, peer.port, peer.id)), call.video)
                             onClose()
