@@ -43,11 +43,12 @@ struct HardwareView: View {
             }
             Text("""
                 L'application ne lance ni ne simule ce diagnostic et ne redémarre rien.
-                1. Exportez d'abord le rapport JSON ou notez vos résultats : la session n'est pas conservée.
+                1. Exportez d'abord le rapport JSON sur la clé (onglet Rapport).
                 2. Éteignez le Mac, débranchez les accessoires non nécessaires.
                 3. Maintenez le bouton d'alimentation jusqu'aux options de démarrage.
                 4. Maintenez Commande + D.
-                5. Notez les codes affichés, puis redémarrez, relancez l'application et saisissez-les ici.
+                5. Notez les codes affichés, puis redémarrez et relancez l'application.
+                6. Accueil › Rapports › ouvrez le JSON › « Reprendre ce contrôle », puis saisissez les codes ici.
                 """).font(.callout)
             TextField("Codes obtenus (ex. ADP000)", text: $model.diagnosticCodes).textFieldStyle(.roundedBorder)
             Text(model.result(.appleDiagnostics).note).font(.caption)

@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import AVFoundation
 
 /// Vérification non interactive (`--self-test <dossier>`) : relevé réel, rapports et captures
 /// des écrans. Aucun test matériel n'est validé et aucune permission n'est demandée.
@@ -49,7 +50,20 @@ enum SelfTest {
                 failures.append("benchmark : \(error.localizedDescription)")
             }
 
+            if (try? AVAudioPlayer(data: SpeakerTestView.tone()))?.duration ?? 0 < 1 {
+                failures.append("son de test illisible")
+            }
+            // Reprise : les saisies doivent survivre à un aller-retour JSON sur le même Mac.
+            model.manual[.screen] = ManualEntry(status: .ok, note: "auto-test")
+            let saved = try Report.load(try model.report.json())
+            if saved.inputs?.entries[.screen]?.note != "auto-test" || !saved.matchesDevice(snapshot) {
+                failures.append("reprise de session impossible")
+            }
+            model.manual = [:]
+
             screenshot(HomeView(), model, "01-accueil", outputDirectory)
+            screenshot(KeyboardTestView().padding(), model, "20-test-clavier", outputDirectory)
+            screenshot(TrackpadTestView().padding(), model, "21-test-trackpad", outputDirectory)
             for (i, tab) in Tab.allCases.enumerated() {
                 model.tab = tab
                 screenshot(MainView(), model, "\(String(format: "%02d", i + 2))-\(tab)", outputDirectory)

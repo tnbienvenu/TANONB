@@ -41,6 +41,21 @@ public struct DeviceSummary: Codable, Equatable, Sendable {
     public var maskedSerial: String?
 }
 
+/// Saisies de l'opérateur, pour reprendre un contrôle après redémarrage du Mac.
+public struct SessionInputs: Codable, Equatable, Sendable {
+    public var manual: [String: ManualEntry]
+    public var diagnosticCodes: String
+
+    public init(manual: [CheckID: ManualEntry], diagnosticCodes: String) {
+        self.manual = Dictionary(uniqueKeysWithValues: manual.map { ($0.key.rawValue, $0.value) })
+        self.diagnosticCodes = diagnosticCodes
+    }
+
+    public var entries: [CheckID: ManualEntry] {
+        Dictionary(uniqueKeysWithValues: manual.compactMap { key, value in CheckID(rawValue: key).map { ($0, value) } })
+    }
+}
+
 public struct Report: Codable, Equatable, Sendable {
     public var appVersion: String
     public var date: Date
@@ -51,6 +66,13 @@ public struct Report: Codable, Equatable, Sendable {
     public var verdict: Verdict
     public var collectionErrors: [String]
     public var disclaimer: String
+    public var inputs: SessionInputs?
+
+    /// Reprise autorisée uniquement sur le même Mac (modèle et série masquée identiques).
+    public func matchesDevice(_ s: Snapshot) -> Bool {
+        device.maskedSerial != nil && device.maskedSerial == Privacy.maskSerial(s.hardware?.serial)
+            && device.modelIdentifier == s.hardware?.modelIdentifier
+    }
 
     public static let standardDisclaimer = """
     Ce rapport décrit l'état observé au moment du contrôle. Il ne certifie ni l'origine des composants, \
@@ -60,7 +82,8 @@ public struct Report: Codable, Equatable, Sendable {
     """
 
     public init(snapshot s: Snapshot, expected: ExpectedSpecs, results: [CheckResult], mode: ControlMode,
-                date: Date = Date()) {
+                inputs: SessionInputs? = nil, date: Date = Date()) {
+        self.inputs = inputs
         appVersion = optiAppVersion
         self.date = date
         self.mode = mode

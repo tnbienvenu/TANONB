@@ -46,6 +46,9 @@ struct LoadedReportView: View {
             HStack {
                 Button { model.loadedReport = nil } label: { Label("Accueil", systemImage: "house") }
                 Spacer()
+                if model.scanning { ProgressView().controlSize(.small) }
+                Button("Reprendre ce contrôle sur ce Mac") { model.resume(report) }
+                    .disabled(report.inputs == nil || model.scanning)
                 Button("Exporter en PDF") { model.exportPDF(report) }
             }
             .padding(12)

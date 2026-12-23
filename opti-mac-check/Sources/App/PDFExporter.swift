@@ -77,7 +77,7 @@ enum PDFExporter {
                 if let v = c.expected { line.append("Annoncé : \(v)") }
                 if !c.note.isEmpty { line.append(c.note) }
                 line.append("Source : \(c.source) — preuve \(c.proof.label.lowercased())")
-                add(line.joined(separator: "\n"), size: 9, gap: 5)
+                add(line.joined(separator: "\u{2028}"), size: 9, gap: 5)
             }
         }
 

@@ -43,7 +43,31 @@ final class AppModel: ObservableObject {
     }
 
     var report: Report {
-        Report(snapshot: snapshot ?? Snapshot(), expected: expected, results: results, mode: mode ?? .full)
+        Report(snapshot: snapshot ?? Snapshot(), expected: expected, results: results, mode: mode ?? .full,
+               inputs: SessionInputs(manual: manual, diagnosticCodes: diagnosticCodes))
+    }
+
+    /// Restaure les saisies d'un rapport puis refait le relevé automatique.
+    func resume(_ saved: Report) {
+        guard let inputs = saved.inputs, !scanning else { return }
+        scanning = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let current = Collector.collect()
+            DispatchQueue.main.async {
+                self.scanning = false
+                guard saved.matchesDevice(current) else {
+                    self.message = "Reprise refusée : ce rapport ne correspond pas à ce Mac."
+                    return
+                }
+                self.snapshot = current
+                self.expected = saved.expected
+                self.manual = inputs.entries
+                self.diagnosticCodes = inputs.diagnosticCodes
+                self.mode = saved.mode
+                self.tab = .dashboard
+                self.loadedReport = nil
+            }
+        }
     }
 
     func result(_ id: CheckID) -> CheckResult {

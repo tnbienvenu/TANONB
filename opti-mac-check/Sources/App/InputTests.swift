@@ -121,6 +121,8 @@ struct KeyboardTestView: View {
         .onAppear {
             // Les touches sont absorbées pendant le test (Cmd+Tab reste géré par le système).
             monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in
+                // La saisie d'une remarque reste possible pendant le test.
+                if NSApp.keyWindow?.firstResponder is NSTextView { return event }
                 pressed.insert(event.keyCode)
                 return event.type == .keyDown ? nil : event
             }

@@ -117,6 +117,21 @@ final class OptiCoreTests: XCTestCase {
         XCTAssertEqual(try Report.load(try report.json()), report)
     }
 
+    func testResumeAfterReboot() throws {
+        let s = try nominalSnapshot()
+        let inputs = SessionInputs(manual: [.screen: ManualEntry(status: .ok, note: "rien à signaler")],
+                                   diagnosticCodes: "ADP000")
+        let report = Report(snapshot: s, expected: .airM3Listing, results: results(s), mode: .full, inputs: inputs)
+        let loaded = try Report.load(try report.json())
+        XCTAssertEqual(loaded.inputs?.entries[.screen]?.note, "rien à signaler")
+        XCTAssertEqual(loaded.inputs?.diagnosticCodes, "ADP000")
+        XCTAssertTrue(loaded.matchesDevice(s))
+        var other = s
+        other.hardware?.serial = "AUTRE9999999"
+        XCTAssertFalse(loaded.matchesDevice(other))
+        XCTAssertFalse(loaded.matchesDevice(Snapshot()))
+    }
+
     // MARK: règles de verdict
 
     func testNominalIsFavorable() throws {

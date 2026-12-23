@@ -144,8 +144,8 @@ public enum Evaluator {
         let bytes = s.internalDisk?.sizeBytes
         let nominal = bytes.flatMap(Capacity.nominal(forBytes:))
         let detected = bytes.map { b in
-            let label = nominal.map(Capacity.nominalLabel) ?? "capacité non standard"
-            return "\(label) nominal (\(Capacity.go(b)) = \(Capacity.gio(b)))"
+            let label = nominal.map { "\(Capacity.nominalLabel($0)) nominal" } ?? "Capacité non standard"
+            return "\(label) (\(Capacity.go(b)) = \(Capacity.gio(b)))"
         }
         return compare(.ssd, detected: detected, expected: e.ssdGB.map(Capacity.nominalLabel),
                        matches: nominal == e.ssdGB, source: "system_profiler SPNVMeDataType / diskutil",

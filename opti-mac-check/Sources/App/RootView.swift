@@ -36,7 +36,7 @@ struct HomeView: View {
                        "bolt") { model.start(.quick) }
                 choice("Contrôle complet", "Tous les modules, dont audio, caméra, réseaux et diagnostic Apple",
                        "checklist") { model.start(.full) }
-                choice("Rapports", "Relire un rapport JSON exporté et le convertir en PDF",
+                choice("Rapports", "Relire un rapport JSON, reprendre un contrôle ou créer le PDF",
                        "doc.text.magnifyingglass") { model.openReport() }
             }
             .frame(maxWidth: 820)
@@ -54,6 +54,7 @@ struct HomeView: View {
                 Image(systemName: icon).font(.title)
                 Text(title).font(.headline)
                 Text(detail).font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, minHeight: 130)
             .padding(8)
