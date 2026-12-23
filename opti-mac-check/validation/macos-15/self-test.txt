@@ -1,0 +1,20 @@
+OPTI MAC CHECK 1.0.0 — auto-test
+Modèle : VirtualMac2,1 · Apple M1 (Virtual) · macOS 15.8.3
+PDF : 3 page(s), 36931 octets · Verdict : DÉFAVORABLE
+model = critical | Modèle non répertorié [VirtualMac2,1]
+chip = critical | Apple M1 (Virtual)
+ram = critical | 7 Go
+ssd = critical | capacité non standard nominal (349,0 Go = 325,0 Gio)
+batteryHealth = unavailable | -
+batteryCycles = unavailable | -
+batteryTemperature = unavailable | -
+smart = unavailable | -
+activationLock = ok | Désactivé
+mdm = ok | Inscription Apple (DEP/ADE) : non, MDM : non
+fileVault = ok | Désactivé
+sip = warning | Désactivée
+secureBoot = warning | Permissive Security
+Aucune information de batterie publiée.
+Lecture : 130 Mo sans erreur, environ 514 Mo/s (indicatif).
+Fichier de 64 Mo : écriture 2015 Mo/s, lecture 3428 Mo/s. Fichier temporaire supprimé.
+RÉSULTAT : OK

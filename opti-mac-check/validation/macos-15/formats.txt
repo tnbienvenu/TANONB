@@ -1,0 +1,72 @@
+## SPHardwareDataType
+{
+  "SPHardwareDataType" : [
+    {
+      "_name" : "hardware_overview",
+      "activation_lock_status" : "activation_lock_disabled",
+      "boot_rom_version" : "mBoot-20457.41.3",
+      "chip_type" : "Apple M1 (Virtual)",
+      "machine_model" : "VirtualMac2,1",
+      "machine_name" : "Apple Virtual Machine 1",
+      "model_number" : "VM0001LL/A",
+      "number_processors" : 3,
+      "os_loader_version" : "11881.140.96.703.5",
+      "physical_memory" : "7 GB",
+      "platform_UUID" : "RETIRE",
+      "provisioning_UDID" : "RETIRE",
+      "serial_number" : "RETIRE"
+    }
+  ]
+}## SPPowerDataType
+{
+  "SPPowerDataType" : [
+    {
+      "_name" : "sppower_information",
+      "AC Power" : {
+        "Current Power Source" : "TRUE",
+        "Disk Sleep Timer" : 0,
+        "Display Sleep Timer" : 0,
+        "Sleep On Power Button" : "Yes",
+        "System Sleep Timer" : 0
+      }
+    },
+    {
+      "_name" : "sppower_hwconfig_information",
+      "sppower_ups_installed" : "FALSE"
+    }
+  ]
+}## SPNVMeDataType
+{
+  "SPNVMeDataType" : [
+
+  ]
+}## SPiBridgeDataType
+{
+  "SPiBridgeDataType" : [
+    {
+      "ibridge_boot_uuid" : "RETIRE",
+      "ibridge_build" : "iBoot-11881.140.96.703.5",
+      "ibridge_extra_boot_policies" : " ",
+      "ibridge_model_identifier_top" : "VirtualMac2,1",
+      "ibridge_sb_boot_args" : "Disabled",
+      "ibridge_sb_ctrr" : "Disabled",
+      "ibridge_sb_device_mdm" : "No",
+      "ibridge_sb_manual_mdm" : "No",
+      "ibridge_sb_other_kext" : "No",
+      "ibridge_sb_sip" : "Disabled",
+      "ibridge_sb_ssv" : "Enabled",
+      "ibridge_secure_boot" : "Permissive Security"
+    }
+  ]
+}## SPConfigurationProfileDataType
+{
+  "SPConfigurationProfileDataType" : [
+
+  ]
+}## profiles
+Enrolled via DEP: No
+MDM enrollment: No
+## fdesetup
+FileVault is Off.
+## csrutil
+System Integrity Protection status: disabled.

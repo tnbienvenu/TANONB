@@ -1,0 +1,277 @@
+{
+  "appVersion" : "1.0.0",
+  "collectionErrors" : [
+    "Aucune information de batterie publiée."
+  ],
+  "date" : "2026-12-23T13:02:13Z",
+  "device" : {
+    "architecture" : "arm64",
+    "chip" : "Apple M1 (Virtual)",
+    "cores" : "3",
+    "maskedSerial" : "•••••••4J1",
+    "model" : "Apple Virtual Machine 1",
+    "modelIdentifier" : "VirtualMac2,1",
+    "osVersion" : "macOS 26.7.3"
+  },
+  "disclaimer" : "Ce rapport décrit l'état observé au moment du contrôle. Il ne certifie ni l'origine des composants, ni la propriété de l'appareil, et ne fournit aucune estimation de prix. Une inscription MDM ou un verrouillage côté serveur peuvent ne pas être détectables localement. La consultation de la couverture Apple n'est pas une preuve de propriété.",
+  "expected" : {
+    "batteryCycles" : 49,
+    "batteryHealthPercent" : 97,
+    "chip" : "Apple M3",
+    "keyboard" : "AZERTY",
+    "modelIdentifier" : "Mac15,12",
+    "ramGB" : 24,
+    "ssdGB" : 512
+  },
+  "mode" : "full",
+  "results" : [
+    {
+      "critical" : true,
+      "detected" : "Modèle non répertorié [VirtualMac2,1]",
+      "expected" : "MacBook Air 13\" M3 (2024) [Mac15,12]",
+      "id" : "model",
+      "note" : "Divergence avec l'annonce. ",
+      "proof" : "automatic",
+      "source" : "system_profiler SPHardwareDataType",
+      "status" : "critical"
+    },
+    {
+      "critical" : true,
+      "detected" : "Apple M1 (Virtual)",
+      "expected" : "Apple M3",
+      "id" : "chip",
+      "note" : "Divergence avec l'annonce. ",
+      "proof" : "automatic",
+      "source" : "system_profiler SPHardwareDataType",
+      "status" : "critical"
+    },
+    {
+      "critical" : true,
+      "detected" : "7 Go",
+      "expected" : "24 Go",
+      "id" : "ram",
+      "note" : "Divergence avec l'annonce. ",
+      "proof" : "automatic",
+      "source" : "system_profiler SPHardwareDataType",
+      "status" : "critical"
+    },
+    {
+      "critical" : true,
+      "detected" : "capacité non standard nominal (349,0 Go = 325,0 Gio)",
+      "expected" : "512 Go",
+      "id" : "ssd",
+      "note" : "Divergence avec l'annonce. 1 Go = 10⁹ octets (fabricant) ; 1 Gio = 2³⁰ octets.",
+      "proof" : "automatic",
+      "source" : "system_profiler SPNVMeDataType \/ diskutil",
+      "status" : "critical"
+    },
+    {
+      "critical" : true,
+      "expected" : "97 % (± 2 points)",
+      "id" : "batteryHealth",
+      "note" : "Capacité maximale non publiée. Vérifier Réglages Système › Batterie.",
+      "proof" : "automatic",
+      "source" : "system_profiler SPPowerDataType",
+      "status" : "unavailable"
+    },
+    {
+      "critical" : true,
+      "expected" : "49 cycles (± 5)",
+      "id" : "batteryCycles",
+      "note" : "Nombre de cycles non publié.",
+      "proof" : "automatic",
+      "source" : "system_profiler SPPowerDataType \/ IORegistry",
+      "status" : "unavailable"
+    },
+    {
+      "critical" : false,
+      "id" : "batteryTemperature",
+      "note" : "",
+      "proof" : "automatic",
+      "source" : "IORegistry AppleSmartBattery (clé non documentée)",
+      "status" : "unavailable"
+    },
+    {
+      "critical" : true,
+      "id" : "smart",
+      "note" : "SMART non publié par le contrôleur.",
+      "proof" : "automatic",
+      "source" : "system_profiler \/ diskutil",
+      "status" : "unavailable"
+    },
+    {
+      "critical" : true,
+      "detected" : "Désactivé",
+      "id" : "activationLock",
+      "note" : "Aucun blocage détecté à cet instant ; cela ne garantit pas la propriété.",
+      "proof" : "automatic",
+      "source" : "system_profiler SPHardwareDataType",
+      "status" : "ok"
+    },
+    {
+      "critical" : true,
+      "detected" : "Inscription Apple (DEP\/ADE) : non, MDM : non",
+      "id" : "mdm",
+      "note" : "Aucun indice détecté. Une inscription côté serveur (Apple Business) ne peut pas être exclue localement.",
+      "proof" : "automatic",
+      "source" : "profiles status -type enrollment ; SPConfigurationProfileDataType",
+      "status" : "ok"
+    },
+    {
+      "critical" : false,
+      "detected" : "Désactivé",
+      "id" : "fileVault",
+      "note" : "Information : l'effacement par le vendeur réinitialise ce réglage.",
+      "proof" : "automatic",
+      "source" : "fdesetup status",
+      "status" : "ok"
+    },
+    {
+      "critical" : false,
+      "detected" : "Désactivée",
+      "id" : "sip",
+      "note" : "Protection système désactivée : demander pourquoi et réinstaller macOS.",
+      "proof" : "automatic",
+      "source" : "csrutil status",
+      "status" : "warning"
+    },
+    {
+      "critical" : false,
+      "detected" : "Permissive Security",
+      "id" : "secureBoot",
+      "note" : "Niveau de sécurité réduit.",
+      "proof" : "automatic",
+      "source" : "system_profiler SPiBridgeDataType",
+      "status" : "warning"
+    },
+    {
+      "critical" : true,
+      "id" : "sellerReset",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "coverage",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "proofOfPurchase",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : true,
+      "id" : "screen",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : true,
+      "id" : "keyboard",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : true,
+      "id" : "trackpad",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : true,
+      "id" : "ports",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : true,
+      "id" : "charging",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : true,
+      "id" : "physical",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "speakers",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "microphone",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "camera",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "wifi",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "bluetooth",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "touchID",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Déclaration de l'opérateur",
+      "status" : "notRun"
+    },
+    {
+      "critical" : false,
+      "id" : "appleDiagnostics",
+      "note" : "",
+      "proof" : "declarative",
+      "source" : "Codes saisis par l'opérateur (Apple Diagnostics)",
+      "status" : "notRun"
+    }
+  ],
+  "verdict" : "unfavorable"
+}
