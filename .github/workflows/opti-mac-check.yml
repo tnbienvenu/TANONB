@@ -1,0 +1,111 @@
+name: OPTI MAC CHECK (macOS)
+
+on:
+  push:
+    branches: [claude/stoic-fermi-t5x7w5]
+    paths:
+      - "opti-mac-check/Sources/**"
+      - "opti-mac-check/Tests/**"
+      - "opti-mac-check/Support/**"
+      - "opti-mac-check/scripts/**"
+      - "opti-mac-check/OptiMacCheck.xcodeproj/**"
+      - "opti-mac-check/Package.swift"
+      - ".github/workflows/opti-mac-check.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: opti-mac-check
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          mkdir -p out/macos-15
+          { sw_vers; uname -m; xcodebuild -version; swift --version; echo "commit ${GITHUB_SHA}"; } 2>&1 | tee out/versions.txt
+      - name: Tests unitaires (données simulées)
+        run: swift test 2>&1 | tee out/tests.log
+      - name: Build Release et DMG
+        run: bash scripts/build_dmg.sh 2>&1 | tee out/build.log
+      - name: Vérification du DMG et auto-test
+        run: bash scripts/verify_dmg.sh out/macos-15 2>&1 | tee out/macos-15/verification.log
+      - name: Formats réels des commandes (numéros de série retirés)
+        if: always()
+        run: |
+          {
+            for t in SPHardwareDataType SPPowerDataType SPNVMeDataType SPiBridgeDataType SPConfigurationProfileDataType; do
+              echo "## $t"; system_profiler "$t" -json
+            done
+            echo "## profiles"; profiles status -type enrollment
+            echo "## fdesetup"; fdesetup status
+            echo "## csrutil"; csrutil status
+          } 2>&1 | sed -E 's/("(serial_number|platform_UUID|provisioning_UDID|ibridge_boot_uuid|spnvme_serial|device_serial|sppower_battery_serial_number|sppower_ac_charger_serial_number)" *: *")[^"]*"/\1RETIRE"/g' > out/macos-15/formats.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-build
+          path: |
+            opti-mac-check/out
+            opti-mac-check/dist
+
+  compat:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: opti-mac-check
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: resultats-build
+          path: opti-mac-check
+      - name: Même DMG sur macOS 26
+        run: |
+          mkdir -p out/macos-26
+          bash scripts/verify_dmg.sh out/macos-26 2>&1 | tee out/macos-26/verification.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-compat
+          path: opti-mac-check/out/macos-26
+
+  publish:
+    needs: [build, compat]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: resultats-build
+          path: results/build
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: resultats-compat
+          path: results/compat
+        continue-on-error: true
+      - name: Déposer le DMG et les preuves sur la branche
+        run: |
+          mkdir -p opti-mac-check/validation opti-mac-check/dist
+          [ -d results/build/out ] && cp -r results/build/out/. opti-mac-check/validation/
+          [ -d results/build/dist ] && cp -r results/build/dist/. opti-mac-check/dist/
+          [ -d results/compat ] && mkdir -p opti-mac-check/validation/macos-26 && cp -r results/compat/. opti-mac-check/validation/macos-26/
+          printf 'build=%s compat=%s\nrun=%s/%s/actions/runs/%s\ncommit=%s\n' \
+            "${{ needs.build.result }}" "${{ needs.compat.result }}" \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_SHA" > opti-mac-check/validation/statut.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add opti-mac-check/validation opti-mac-check/dist
+          git commit -m "OPTI MAC CHECK : DMG et preuves de validation (CI)" || exit 0
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

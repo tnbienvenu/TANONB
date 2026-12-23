@@ -1,0 +1,10 @@
+OPTI MAC CHECK — VERSION DE TEST (non notarisée par Apple)
+
+1. Ouvrez « OPTI MAC CHECK ». Rien n'est à installer.
+2. Au premier lancement, macOS peut refuser d'ouvrir l'application car elle n'est pas notarisée.
+   Procédure officielle Apple, avec l'accord du propriétaire du Mac :
+   Réglages Système › Confidentialité et sécurité › « Ouvrir quand même » (mot de passe administrateur).
+   Ne désactivez jamais Gatekeeper.
+3. Exportez le rapport sur la clé AVANT que le vendeur efface le Mac.
+
+Guide complet : https://support.apple.com/fr-fr/102445 (ouvrir des apps en toute sécurité)
