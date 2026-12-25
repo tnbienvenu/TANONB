@@ -1,0 +1,57 @@
+﻿ID;Priorité;Module;Précondition;Action;Résultat attendu;Statut;Preuve/observations
+R01;P0;Rôle SMS;App installée sans rôle;Ouvrir puis refuser la demande de rôle;Aucune lecture/envoi SMS et écran d'aide;PASS (émulateur);Refus observé : aucun accès, écran d’aide avec message.
+R02;P0;Rôle SMS;App installée;Accorder le rôle et les permissions;Accès historique uniquement après autorisation;PASS (émulateur);Parcours système réel : rôle puis autorisations accordées, historique affiché.
+R03;P0;Rôle SMS;Rôle actif;Changer le handler système puis revenir;Arrêt accès SMS, données sensibles masquées;PASS (émulateur);Rôle rendu à l’ancienne application : l’écran d’accueil remplace les données.
+R04;P0;Historique;Historique SMS existant;Installer et activer sans écrire de SMS;Liste et détails cohérents, aucun message effacé;PASS (émulateur);"SMS antérieur à l’installation affiché ; aucune ligne supprimée."
+R05;P0;SMS entrant;Deux terminaux réels;Envoyer un SMS simple au Razr;Message enregistré une fois et visible;PASS (émulateur);SMS simulé (modem de l’émulateur) enregistré une fois, visible, notifié.
+R06;P0;SMS entrant;Deux terminaux réels;Envoyer SMS long multipart Unicode;Corps complet, aucune duplication;PASS (émulateur);SMS long accentué reçu en une seule ligne (sans emoji).
+R07;P0;SMS entrant;App arrêtée hors force-stop;Recevoir SMS;Message conservé et notification conforme;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R08;P0;SMS sortant;Réseau et SIM actifs;Envoyer un SMS à numéro de test;Texte exact reçu, état confirmé par callback;BLOCKED;"Émulateur : envoi enregistré « Envoyé » après confirmation système ; réception par un tiers non vérifiable."
+R09;P0;SMS sortant;Réseau actif;Envoyer texte multipart accents et emoji;Segmentation réelle, texte complet reçu;BLOCKED;"Émulateur : envoi en 2 segments confirmé ; réception non vérifiable."
+R10;P0;SMS sortant;Mode avion;Tenter envoi après consentement;Échec/attente exact, pas de faux envoyé;PASS (émulateur);Réseau désenregistré : « Échec de l’envoi », texte conservé. En mode avion : aucune SIM active, envoi désactivé.
+R11;P0;SMS sortant;Envoi multipart;Provoquer échec partiel contrôlé;Erreur partielle, pas de retry silencieux;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R12;P0;SMS sortant;Brouillon rempli;Recréer Activity/rotation;Aucun envoi sans action;NON EXÉCUTÉ;
+R13;P0;Double SIM;Deux SIM actives;Envoyer depuis SIM 1 puis SIM 2;Transport correspond au choix utilisateur;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R14;P0;Double SIM;SIM retirée/désactivée;Envoyer avec SIM indisponible;Choix explicite ou erreur, pas de bascule arbitraire;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R15;P0;Double SIM;Pas de SIM par défaut;Composer et appuyer envoyer;Choix SIM demandé avant envoi;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R16;P0;MMS;SIM et MMS opérationnels;Envoyer photo fictive à terminal de test;MMS reçu, statut callback réel;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R17;P0;MMS;SIM et MMS opérationnels;Recevoir MMS image;Notification, parties et affichage conformes;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R18;P0;MMS;MMS en attente;Interrompre data / config opérateur;État attente/erreur, pas de faux succès;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R19;P1;MMS;Média hors limites;Sélectionner fichier trop volumineux;Avertissement/validation avant envoi;NON EXÉCUTÉ;
+R20;P0;MMS;Deux SIM disponibles;Tester transport MMS sur chaque SIM;Transport vérifié sur chaque opérateur disponible;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R21;P1;Conversations;Fil avec messages mixtes;Ouvrir et naviguer vers plus anciens;Pagination et ordre corrects;NON EXÉCUTÉ;
+R22;P1;Conversations;Expéditeur alphanumérique;Ouvrir fil commercial;Lecture possible, réponse impossible explicitée;NON EXÉCUTÉ;"Partiel : la notification d’un expéditeur alphanumérique n’a pas d’action « Répondre » ; écran du fil non vérifié."
+R23;P1;Favoris;Liste existante;Épingler et désépingler;Favoris cohérents après redémarrage;NON EXÉCUTÉ;
+R24;P1;Favoris;Plusieurs favoris;Réordonner;Ordre persistant;NON EXÉCUTÉ;
+R25;P1;Recherche;Jeu fictif avec accents;Rechercher nom/numéro/contenu;Résultats pertinents, sans accès hors rôle;NON EXÉCUTÉ;
+R26;P1;Filtres;Jeu mixte;Choisir non lus, brouillons, indésirables;Filtrage exact et compteurs cohérents;NON EXÉCUTÉ;"Partiel : compteurs observés ; règles couvertes par tests unitaires."
+R27;P1;Brouillon;Composer un texte;Quitter, tuer processus, rouvrir;Brouillon préservé sans envoi;NON EXÉCUTÉ;"Partiel : brouillon conservé après sortie du fil ; arrêt du processus non testé."
+R28;P1;Contacts;Permission refusée;Créer message numéro manuel;Fonctionne sans accès contacts;NON EXÉCUTÉ;
+R29;P1;Contacts;Permission accordée;Sélectionner contact à plusieurs numéros;Numéro choisi explicitement;NON EXÉCUTÉ;
+R30;P1;Sélection;Plusieurs fils;Sélectionner et marquer lu;Seuls fils sélectionnés modifiés;NON EXÉCUTÉ;
+R31;P0;Corbeille;Fil stocké;Masquer puis restaurer;Provider inchangé, fil visible de nouveau;NON EXÉCUTÉ;
+R32;P0;Corbeille;Fil de test exclusivement;Annuler confirmation définitive;Aucun effacement;NON EXÉCUTÉ;
+R33;P0;Corbeille;Fil de test exclusivement;Confirmer effacement définitif;Seule sélection effacée du provider;NON EXÉCUTÉ;
+R34;P1;Indésirables;Fil fictif;Marquer puis sortir des indésirables;Action réversible, pas de suppression;NON EXÉCUTÉ;
+R35;P0;Notifications;Rôle et autorisation notif actifs;Réponse rapide depuis notification;Bon destinataire, bonne SIM, message exact;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R36;P0;Notifications;Écran verrouillé;Recevoir SMS sensible fictif;Aperçu conforme aux réglages;NON EXÉCUTÉ;
+R37;P1;Notifications;Permission refusée;Recevoir SMS;Message persisté, pas de crash;NON EXÉCUTÉ;
+R38;P0;Pliage;Razr réel et conversation active;Fermer puis ouvrir le terminal;Brouillon conservé, navigation cohérente;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R39;P1;Écran externe;Razr réel, autorisation OEM si possible;Ouvrir app écran externe;Lisible ou limitation explicitement documentée;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R40;P1;Écran externe;IME visible;Écrire dans petite fenêtre;Composer visible, aucune zone essentielle coupée;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R41;P1;Clavier;OPTI KEYBOARD ou autre IME actif;Composer et changer IME;Saisie normale, aucun faux clavier;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R42;P1;Accessibilité;TalkBack activé;Parcourir tout flux accueil et composer;Labels, ordre, états et focus intelligibles;NON EXÉCUTÉ;
+R43;P1;Accessibilité;Texte système 200 %;Ouvrir tous écrans;Pas de texte/action inaccessible;NON EXÉCUTÉ;
+R44;P1;Thèmes;Clair, sombre, système;Changer puis relancer;Contraste et thème persistants;NON EXÉCUTÉ;
+R45;P0;Sécurité;Fixture fictive OTP/URL;Inspecter logs et trafic;Aucun corps, numéro, OTP ou envoi tiers;NON EXÉCUTÉ;"Partiel : aucune permission INTERNET ; journaux non audités."
+R46;P0;Sécurité;URI/intent non fiable de test;Déclencher intent malformé;Pas d'envoi involontaire ni fuite;NON EXÉCUTÉ;"Partiel : intent SENDTO préremplit sans envoyer ; intents malformés non testés."
+R47;P1;Sécurité;URL dans SMS;Ouvrir détail sans cliquer;Aucune ouverture automatique;NON EXÉCUTÉ;
+R48;P1;Performance;10 000 messages fictifs;Mesurer démarrage chaud et recherche;Cibles documentées, p95 mesuré;NON EXÉCUTÉ;
+R49;P0;Retour arrière;Autre application SMS installée;Rendre rôle précédent;Historique système préservé;PASS (émulateur);"Rôle rendu à l’ancienne application ; 5 messages toujours présents."
+R50;P0;Installation;APK signé et Razr réel;Installer, activer, mettre à jour même signature;Démarrage, rôle et données locales conservés;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R51;P0;RCS;Messagerie précédente RCS;Lire avertissement avant activation;Aucune promesse de reprise RCS ou iMessage;BLOCKED;Nécessite un Razr 50s réel, une SIM et un réseau opérateur.
+R52;P1;Résilience;Process death au cours d'une réception;Reprendre l'app;Réconciliation et absence de doublon;NON EXÉCUTÉ;
+R53;P1;Langue;Système français;Tester dates, pluriels, menus;Français clair, dates cohérentes;NON EXÉCUTÉ;
+R54;P0;Distribution;Build propre;Vérifier APK et Git;Aucune capture privée, clé ni fixture réelle;PASS (émulateur);"Aucune capture privée, clé ni donnée réelle dans Git ; numéros fictifs."
+R55;P1;Sauvegarde;Configuration sauvegarde automatique;Inspecter règles backup/data extraction;Données sensibles exclues par défaut;PASS (émulateur);Inspection : allowBackup=false, extraction cloud et transfert d’appareil exclus.
+R56;P1;Régional;Numéros test +225 et shorts codes;Rechercher et composer;Normalisation cohérente, original conservé;NON EXÉCUTÉ;Partiel : normalisation +225 couverte par tests unitaires.
